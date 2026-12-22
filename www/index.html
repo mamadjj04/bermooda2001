@@ -1,0 +1,117 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline';img-src 'self' data: blob:;media-src blob: data:;connect-src 'self' http:">
+<title>Bermooda</title><style>
+:root{color-scheme:light dark;--bg:#f7fafa;--side:#e8f1f1;--ink:#10292e;--card:#fff;--line:#cfdfe0;--sea:#08737f}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1f24;--side:#09181c;--ink:#e3f0f0;--card:#142d33;--line:#274850;--sea:#43c6cf}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 11px}button{cursor:pointer}
+aside{width:250px;background:var(--side);padding:12px;display:flex;flex-direction:column;gap:8px}
+#list{flex:1;overflow:auto}#list button{display:block;width:100%;text-align:start;border:0;background:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#list .on{background:var(--card)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}header{padding:8px 14px;display:flex;gap:10px;align-items:center}header b{color:var(--sea);font-size:20px;flex:1}
+#log{flex:1;overflow:auto;padding:0 16px}.msg,#box{max-width:740px;margin:12px auto}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}.user{background:var(--side);padding:9px 14px;border-radius:14px;width:fit-content;margin-inline-start:max(0px,calc((100% - 740px)/2))}
+.msg small{display:block;color:var(--sea)}.error{color:#d4483b}img{max-width:100%;border-radius:12px;display:block}
+pre{direction:ltr;text-align:left;background:#082027;color:#d9f3f3;padding:12px;border-radius:10px;overflow:auto;white-space:pre}
+.empty{margin-top:22vh;text-align:center;font-size:24px}
+#box{width:calc(100% - 24px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+textarea{width:100%;border:0;resize:none;outline:0}:focus-visible{outline:2px solid var(--sea)}
+#row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mode{min-width:220px;max-width:100%;flex:1}
+.tools{display:flex;gap:6px;align-items:center}
+#send{background:var(--sea);color:var(--bg)}
+#activeModel{font-size:12px;color:var(--sea);background:var(--side);padding:3px 9px;border-radius:20px}
+#engineStatus{font-size:11px;color:var(--sea);padding:2px 8px;border-radius:12px;background:var(--side);white-space:nowrap}
+#localPanel{max-width:740px;margin:6px auto 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--ink)}
+#localPanel[hidden]{display:none!important}
+.localStatusLine{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#settingsContent{display:grid;gap:10px}
+#settingsContent label{display:grid;gap:4px;font-size:13px}
+#settingsContent input{width:100%;direction:ltr}
+.statusOk{color:#16834a}.statusBad{color:#bd4a3e}
+#voiceStatus{font-size:12px;color:var(--sea);margin:3px 8px;min-height:1em}
+#askPanel{max-width:740px;margin:10px auto 4px;padding:12px;background:var(--side);border:1px solid var(--line);border-radius:14px}
+#askPanel[hidden],#askResources[hidden]{display:none!important}
+.askHead{font-weight:700;color:var(--sea);margin-bottom:6px}
+.askGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.askField{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0}
+.askField select,.askField input{width:100%;min-width:0}
+.askCheck{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px}
+.askCheck input{accent-color:var(--sea)}
+#askResources{margin-top:8px;font-size:12px}
+#askResources summary{cursor:pointer;color:var(--sea);font-weight:700}
+.askLinks{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0}
+.askLinks a{color:var(--sea);text-decoration:underline}
+.askNote{font-size:11px;opacity:.8;margin:5px 0 0}
+@media(max-width:620px){.askGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#speakToggle{font-size:12px}
+button:disabled{opacity:.5}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(420px,92vw)}dialog input{width:100%;direction:ltr}#menu{display:none}
+@media(max-width:700px){aside{display:none;position:fixed;inset:0 0 0 auto;z-index:2;padding-top:max(12px,env(safe-area-inset-top))}.open aside{display:flex}#menu{display:block}}
+</style></head><body>
+<aside><button id="new">+ گفتگوی تازه</button><div id="list"></div><button id="del">حذف این گفتگو</button><button id="set">تنظیمات</button></aside>
+<main><header><button id="menu" aria-label="منو">☰</button><b>Bermooda</b><span id="activeModel">برمودا های</span><span id="engineStatus">در حال بررسی موتور محلی…</span></header><div id="log"></div>
+<div id="box">
+<textarea id="input" rows="2" dir="auto" placeholder="پیام خود را بنویسید…"></textarea>
+<div id="localPanel"><div class="localStatusLine"><span id="ollamaState">Ollama: در حال بررسی…</span><span id="comfyState">ComfyUI: در حال بررسی…</span><button id="refreshStatus" type="button">بررسی دوباره</button></div><div class="askNote">پردازش متن روی Ollama و ساخت تصویر روی ComfyUI در دستگاه محلی انجام می‌شود.</div></div>
+<div id="askPanel" hidden>
+  <div class="askHead">✦ کارگاه طراحی سؤال برمودا اَسک</div>
+  <div class="askGrid">
+    <label class="askField">حوزه درسی
+      <select id="askSubject"><option value="biology">زیست‌شناسی</option><option value="literature">ادبیات فارسی</option><option value="mixed">ترکیبی: زیست و ادبیات</option></select>
+    </label>
+    <label class="askField">پایه / سطح
+      <select id="askGrade"><option value="10">دهم</option><option value="11">یازدهم</option><option value="12" selected>دوازدهم</option><option value="entrance">آزمون سراسری</option><option value="middle">متوسطه اول</option><option value="open">آزاد / دانشگاهی</option></select>
+    </label>
+    <label class="askField">نوع سؤال
+      <select id="askType"><option value="mixed">ترکیبی</option><option value="multiple">چهارگزینه‌ای</option><option value="descriptive">تشریحی</option><option value="short">پاسخ کوتاه</option><option value="tf">درست / نادرست</option><option value="blank">جای خالی</option><option value="analytical">تحلیلی و استدلالی</option></select>
+    </label>
+    <label class="askField">سطح دشواری
+      <select id="askDifficulty"><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">دشوار</option><option value="balanced" selected>ترکیبی و پلکانی</option></select>
+    </label>
+    <label class="askField">تعداد سؤال
+      <select id="askCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+    </label>
+    <label class="askField">فصل یا مبحث (اختیاری)
+      <input id="askTopic" type="text" placeholder="مثلاً ژنتیک / آرایه‌های ادبی">
+    </label>
+  </div>
+  <label class="askCheck"><input id="askAnswers" type="checkbox" checked> همراه با کلید و پاسخ تشریحی</label>
+  <details id="askResources">
+    <summary>منابع مرجع پیشنهادی زیست و ادبیات</summary>
+    <div class="askLinks">
+      <a href="https://chap.sch.ir/" target="_blank" rel="noopener">پایگاه رسمی کتاب‌های درسی</a>
+      <a href="https://www.roshd.ir/olum/Content/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B2%DB%8C%D8%B3%D8%AA-%D8%B4%D9%86%D8%A7%D8%B3%DB%8C-1-%D9%BE%D8%A7%DB%8C%D9%87-%D8%AF%D9%87%D9%85" target="_blank" rel="noopener">زیست‌شناسی دهم – رشد</a>
+      <a href="https://www.roshd.ir/farsi/Content/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-1-%D9%BE%D8%A7%DB%8C%D9%87-%D8%AF%D9%87%D9%85" target="_blank" rel="noopener">فارسی دهم – رشد</a>
+      <a href="https://www.roshd.ir/farsi/Content/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-2-%D9%BE%D8%A7%DB%8C%D9%87-%DB%8C%D8%A7%D8%B2%D8%AF%D9%87%D9%85" target="_blank" rel="noopener">فارسی یازدهم – رشد</a>
+      <a href="https://www.roshd.ir/farsi/Content/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%DB%B3-%D9%BE%D8%A7%DB%8C%D9%87-%D8%AF%D9%88%D8%A7%D8%B2%D8%AF%D9%87%D9%85" target="_blank" rel="noopener">فارسی دوازدهم – رشد</a>
+      <a href="https://samanketab.roshd.ir/" target="_blank" rel="noopener">سامانه کنترل کیفیت منابع رشد</a>
+      <a href="https://ganjoor.net/" target="_blank" rel="noopener">گنجور – متون ادبی فارسی</a>
+      <a href="https://www.ncbi.nlm.nih.gov/books/" target="_blank" rel="noopener">NCBI Bookshelf – منابع علوم زیستی</a>
+    </div>
+    <p class="askNote">این‌ها پیوندهای مرجع برای بازکردن توسط شما هستند، نه فایل‌هایی که به‌طور خودکار به مدل داده شده باشند. برای تطبیق دقیق با یک جزوه یا چاپ کتاب، متن درس یا بخش مربوط را در کادر پیام قرار دهید.</p>
+  </details>
+</div>
+<div id="row">
+<select id="mode" aria-label="انتخاب مدل">
+<option value="bermooda-hi">✦ برمودا های — دستیار روزمره</option>
+<option value="bermooda-code">⌘ برمودا کد — برنامه‌نویسی</option>
+<option value="bermooda-picture">✧ برمودا پیکچر — ساخت تصویر</option>
+<option value="bermooda-ask">✎ برمودا اَسک — طراحی سؤال زیست و ادبیات</option>
+</select>
+<div class="tools">
+<button id="mic" type="button" title="گفتار به متن" aria-label="گفتار به متن">🎙</button>
+<button id="speakToggle" type="button" title="خواندن پاسخ‌ها با صدا" aria-pressed="false">🔊 صدا: خاموش</button>
+<button id="send">ارسال</button>
+</div></div>
+<p id="voiceStatus" aria-live="polite"></p></div></main>
+<dialog id="dlg"><h3>تنظیم موتورهای محلی برمودا</h3><div id="settingsContent">
+<p>در نسخه دسکتاپ، برنامه از Ollama و ComfyUI روی همین دستگاه استفاده می‌کند. هیچ کلید API ابری لازم نیست.</p>
+<label>نشانی Ollama (برای اندروید، IP رایانه میزبان در شبکه محلی را وارد کن)<input id="ollamaUrl" value="http://127.0.0.1:11434" spellcheck="false"></label>
+<label>نشانی ComfyUI (برای اندروید، IP رایانه میزبان در شبکه محلی را وارد کن)<input id="comfyUrl" value="http://127.0.0.1:8188" spellcheck="false"></label>
+<p><small>برای اپ اندروید، Ollama و ComfyUI باید روی یک رایانه در همان Wi-Fi اجرا شوند و دسترسی شبکه محلی/CORS تنظیم شود. برنامه اندروید در این نسخه مدل‌ها را مستقیماً داخل خود گوشی اجرا نمی‌کند.</small></p>
+<div class="localStatusLine"><button id="refreshSettingsStatus" type="button">بررسی اتصال</button><button id="saveSettings" type="button">ذخیره نشانی‌ها</button><button id="closeSettings" type="button">بستن</button></div>
+<div id="settingsStatus" aria-live="polite"></div>
+</div></dialog>
+<script src="core.js"></script><script src="app.js"></script></body></html>

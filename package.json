@@ -1,0 +1,43 @@
+{
+  "name": "bermooda",
+  "version": "1.0.0",
+  "description": "Bermooda local-first AI desktop and mobile client",
+  "author": "Bermooda",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "app.bermooda.chat",
+    "productName": "Bermooda",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "www/**",
+      "local/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": "-"
+    },
+    "extraResources": [
+      {
+        "from": "local/image/workflow-api.json",
+        "to": "local/image/workflow-api.json"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}
