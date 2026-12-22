@@ -1,0 +1,48 @@
+
+name: Bermooda Windows App - Mac AI Server
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'main.js'
+      - 'preload.cjs'
+      - 'www/**'
+      - 'server/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/bermooda-windows-client-mac-host.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bermooda-Windows-Mac-Server
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
