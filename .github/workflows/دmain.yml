@@ -1,0 +1,41 @@
+name: Bermooda Windows Client - Mac AI Server
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'main.js'
+      - 'preload.cjs'
+      - 'www/**'
+      - 'local/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/bermooda-windows-client.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Bermooda Windows x64 Installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run project tests
+        run: npm test
+
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --x64 --publish never
